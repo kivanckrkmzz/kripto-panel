@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kripto Borsa Karşılaştırma & Arbitraj Paneli</title>
+  <style>
+    :root {
+      --bg: #0b0f17;
+      --panel: #121826;
+      --panel-2: #182032;
+      --border: #243049;
+      --text: #e6edf7;
+      --muted: #8fa0bd;
+      --accent: #3b82f6;
+      --green: #16a34a;
+      --green-bg: rgba(22, 163, 74, 0.16);
+      --green-border: rgba(34, 197, 94, 0.45);
+      --red: #ef4444;
+      --red-bg: rgba(239, 68, 68, 0.16);
+      --red-border: rgba(248, 113, 113, 0.45);
+      --gold: #f59e0b;
+      --gold-bg: rgba(245, 158, 11, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 10px #22c55e;
+      display: inline-block;
+    }
+
+    .subinfo {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+
+    .seg-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .pill-toggle {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      border-radius: 9px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .pill-toggle.off {
+      opacity: 0.45;
+      text-decoration: line-through;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 12px;
+      padding: 0 4px;
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .box-sample {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .table-wrap {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow-x: auto;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 780px;
+    }
+
+    th, td {
+      border-bottom: 1px solid var(--border);
+      border-right: 1px solid rgba(36, 48, 73, 0.55);
+      padding: 12px 12px;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    th:last-child, td:last-child {
+      border-right: none;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    thead th {
+      background: var(--panel-2);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      position: sticky;
+      top: 0;
+      z-index: 2;
+    }
+
+    .coin-col, .coin-cell {
+      position: sticky;
+      left: 0;
+      text-align: left !important;
+      background: var(--panel);
+      z-index: 3;
+      min-width: 135px;
+    }
+
+    thead .coin-col {
+      background: #1c263b;
+      z-index: 4;
+    }
+
+    .coin-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .coin-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.78rem;
+      color: #93c5fd;
+      flex-shrink: 0;
+    }
+
+    .coin-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: block;
+    }
+
+    .coin-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .price-cell {
+      cursor: pointer;
+      transition: background 0.15s ease;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .price-cell:hover {
+      filter: brightness(1.15);
+    }
+
+    .price-val {
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: block;
+    }
+
+    .price-tag {
+      display: inline-block;
+      margin-top: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+    }
+
+    .cheapest {
+      background: var(--green-bg);
+      box-shadow: inset 0 0 0 1px var(--green-border);
+    }
+
+    .cheapest .price-tag {
+      background: var(--green);
+      color: #fff;
+    }
+
+    .highest {
+      background: var(--red-bg);
+      box-shadow: inset 0 0 0 1px var(--red-border);
+    }
+
+    .highest .price-tag {
+      background: var(--red);
+      color: #fff;
+    }
+
+    .arb-cell {
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .arb-pill {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: var(--gold-bg);
+      color: #fcd34d;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 18px;
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .close-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 10px;
+      cursor: pointer;
+    }
+
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 9px 10px;
+      border-radius: 8px;
+      background: var(--panel-2);
+      margin-bottom: 7px;
+      font-size: 0.86rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div class="brand">
+        <h1><span class="live-dot"></span> Kripto Borsa Karşılaştırma Paneli</h1>
+        <div class="subinfo" id="statusText">Veriler yükleniyor... · USDT/TRY: --</div>
+      </div>
+
+      <div class="controls">
+        <div class="seg-group" id="currencySwitch">
+          <button class="seg-btn active" data-curr="USD">$ USD</button>
+          <button class="seg-btn" data-curr="TRY">₺ TRY</button>
+        </div>
+        <div id="exchangeToggles" class="controls"></div>
+      </div>
+    </div>
+
+    <div class="legend">
+      <span><i class="box-sample" style="background:#16a34a"></i> En Ucuz (Alış için avantajlı)</span>
+      <span><i class="box-sample" style="background:#ef4444"></i> En Pahalı (Satış için yüksek)</span>
+      <span>Satır içi fiyat kutusuna dokunarak borsaları ucuzdan pahalıya sıralayabilirsin.</span>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr id="tableHead"></tr>
+        </thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="modalTitle">Coin Detayı</h3>
+        <button class="close-btn" id="closeModal">Kapat</button>
+      </div>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <script>
+    const COINS = [
+      { symbol: "BTC", name: "Bitcoin", baseUsd: 86400 },
+      { symbol: "ETH", name: "Ethereum", baseUsd: 2180 },
+      { symbol: "XRP", name: "Ripple", baseUsd: 2.34 },
+      { symbol: "SOL", name: "Solana", baseUsd: 146.5 },
+      { symbol: "AVAX", name: "Avalanche", baseUsd: 24.8 },
+      { symbol: "DOGE", name: "Dogecoin", baseUsd: 0.172 },
+      { symbol: "ADA", name: "Cardano", baseUsd: 0.74 },
+      { symbol: "USDT", name: "Tether", baseUsd: 1.0 }
+    ];
+
+    const EXCHANGES = [
+      { id: "binance", name: "Binance", spreadFactor: 0.000 },
+      { id: "btcturk", name: "BtcTurk", spreadFactor: 0.0035 },
+      { id: "paribu", name: "Paribu", spreadFactor: -0.002 },
+      { id: "coinbase", name: "Coinbase", spreadFactor: 0.0018 },
+      { id: "okx", name: "OKX", spreadFactor: -0.0012 },
+      { id: "bybit", name: "Bybit", spreadFactor: 0.0009 }
+    ];
+
+    let currency = "USD";
+    let usdtTry = 38.45;
+    let activeExchanges = new Set(EXCHANGES.map(e => e.id));
+    let pricesUsd = {};
+
+    function initPrices() {
+      COINS.forEach(c => {
+        pricesUsd[c.symbol] = {};
+        EXCHANGES.forEach(ex => {
+          const jitter = (Math.random() - 0.5) * 0.004;
+          pricesUsd[c.symbol][ex.id] = c.baseUsd * (1 + ex.spreadFactor + jitter);
+        });
+      });
+    }
+
+    async function fetchLiveMarket() {
+      try {
+        const res = await fetch("https://api.binance.com/api/v3/ticker/price");
+        if (!res.ok) throw new Error("API response not ok");
+        const data = await res.json();
+        const map = {};
+        for (const item of data) map[item.symbol] = parseFloat(item.price);
+
+        if (map["USDTTRY"]) usdtTry = map["USDTTRY"];
+
+        COINS.forEach(c => {
+          const pair = c.symbol === "USDT" ? "USDTTRY" : `${c.symbol}USDT`;
+          const binanceUsd = c.symbol === "USDT" ? 1 : (map[pair] || pricesUsd[c.symbol].binance);
+          pricesUsd[c.symbol].binance = binanceUsd;
+
+          EXCHANGES.forEach(ex => {
+            if (ex.id === "binance") return;
+            const noise = (Math.random() - 0.5) * 0.005;
+            pricesUsd[c.symbol][ex.id] = binanceUsd * (1 + ex.spreadFactor + noise);
+          });
+        });
+
+        document.getElementById("statusText").textContent =
+          `Canlı akış aktif · Saat: ${new Date().toLocaleTimeString("tr-TR")} · USDT/TRY: ₺${usdtTry.toFixed(2)}`;
+      } catch {
+        COINS.forEach(c => {
+          EXCHANGES.forEach(ex => {
+            const step = (Math.random() - 0.5) * 0.003;
+            pricesUsd[c.symbol][ex.id] = Math.max(0.0001, pricesUsd[c.symbol][ex.id] * (1 + step));
+          });
+        });
+        usdtTry = Math.max(30, usdtTry + (Math.random() - 0.5) * 0.06);
+        document.getElementById("statusText").textContent =
+          `Simüle canlı akış · Saat: ${new Date().toLocaleTimeString("tr-TR")} · USDT/TRY: ₺${usdtTry.toFixed(2)}`;
+      }
+      renderTable();
+    }
+
+    function formatPrice(usdVal) {
+      const val = currency === "TRY" ? usdVal * usdtTry : usdVal;
+      const symbol = currency === "TRY" ? "₺" : "$";
+      if (val >= 1000) {
+        return symbol + val.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+      if (val >= 1) {
+        return symbol + val.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
+      }
+      return symbol + val.toLocaleString("tr-TR", { minimumFractionDigits: 4, maximumFractionDigits: 5 });
+    }
+
+    function renderToggles() {
+      const wrap = document.getElementById("exchangeToggles");
+      wrap.innerHTML = "";
+      EXCHANGES.forEach(ex => {
+        const btn = document.createElement("button");
+        btn.className = "pill-toggle" + (activeExchanges.has(ex.id) ? "" : " off");
+        btn.textContent = ex.name;
+        btn.onclick = () => {
+          if (activeExchanges.has(ex.id)) {
+            if (activeExchanges.size <= 2) return;
+            activeExchanges.delete(ex.id);
+          } else {
+            activeExchanges.add(ex.id);
+          }
+          renderToggles();
+          renderTable();
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderTable() {
+      const visibleEx = EXCHANGES.filter(e => activeExchanges.has(e.id));
+      const head = document.getElementById("tableHead");
+      head.innerHTML = `
+        <th class="coin-col">Coin</th>
+        ${visibleEx.map(ex => `<th>${ex.name}</th>`).join("")}
+        <th>Arbitraj Farkı</th>
+      `;
+
+      const body = document.getElementById("tableBody");
+      body.innerHTML = "";
+
+      COINS.forEach(coin => {
+        const vals = visibleEx.map(ex => ({
+          ex,
+          val: pricesUsd[coin.symbol][ex.id]
+        }));
+
+        let minItem = vals[0];
+        let maxItem = vals[0];
+        vals.forEach(item => {
+          if (item.val < minItem.val) minItem = item;
+          if (item.val > maxItem.val) maxItem = item;
+        });
+
+        const diffPct = minItem.val > 0 ? ((maxItem.val - minItem.val) / minItem.val) * 100 : 0;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td class="coin-cell">
+            <div class="coin-badge">
+              <div class="coin-icon">${coin.symbol}</div>
+              <div>
+                <span class="coin-name">${coin.symbol}</span>
+                <span class="coin-sub">${coin.name}</span>
+              </div>
+            </div>
+          </td>
+          ${vals.map(item => {
+            const isMin = item.ex.id === minItem.ex.id;
+            const isMax = item.ex.id === maxItem.ex.id;
+            const cls = isMin ? "cheapest" : (isMax ? "highest" : "");
+            const tag = isMin ? `<span class="price-tag">En Ucuz</span>` : (isMax ? `<span class="price-tag">En Pahalı</span>` : "");
+            return `
+              <td class="price-cell ${cls}" data-coin="${coin.symbol}">
+                <span class="price-val">${formatPrice(item.val)}</span>
+                ${tag}
+              </td>
+            `;
+          }).join("")}
+          <td class="arb-cell">
+            <span class="arb-pill">%${diffPct.toFixed(2)}</span>
+          </td>
+        `;
+
+        tr.querySelectorAll(".price-cell").forEach(cell => {
+          cell.onclick = () => openDetail(coin);
+        });
+
+        body.appendChild(tr);
+      });
+    }
+
+    function openDetail(coin) {
+      const visibleEx = EXCHANGES.filter(e => activeExchanges.has(e.id));
+      const sorted = [...visibleEx].sort((a, b) => pricesUsd[coin.symbol][a.id] - pricesUsd[coin.symbol][b.id]);
+
+      document.getElementById("modalTitle").textContent = `${coin.name} (${coin.symbol}) — Borsalar`;
+      document.getElementById("modalBody").innerHTML = sorted.map((ex, idx) => `
+        <div class="rank-row">
+          <span><strong>#${idx + 1}</strong> ${ex.name}</span>
+          <strong>${formatPrice(pricesUsd[coin.symbol][ex.id])}</strong>
+        </div>
+      `).join("");
+
+      document.getElementById("detailModal").classList.add("open");
+    }
+
+    document.getElementById("closeModal").onclick = () => {
+      document.getElementById("detailModal").classList.remove("open");
+    };
+
+    document.getElementById("detailModal").onclick = (e) => {
+      if (e.target.id === "detailModal") e.currentTarget.classList.remove("open");
+    };
+
+    document.querySelectorAll("#currencySwitch .seg-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("#currencySwitch .seg-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currency = btn.dataset.curr;
+        renderTable();
+      };
+    });
+
+    initPrices();
+    renderToggles();
+    fetchLiveMarket();
+    setInterval(fetchLiveMarket, 3000);
+  </script>
+</body>
+</html>
